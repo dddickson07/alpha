@@ -1,0 +1,59 @@
+[build-system]
+requires = ["setuptools>=45", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "alpha-signals"
+version = "0.1.0"
+description = "Small-cap stock signal aggregator (research aid, not financial advice)"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{name = "Alpha Dev"}]
+license = {text = "MIT"}
+
+dependencies = [
+    "fastapi>=0.104.0",
+    "uvicorn>=0.24.0",
+    "sqlalchemy>=2.0.0",
+    "psycopg2-binary>=2.9.0",
+    "pydantic>=2.0.0",
+    "click>=8.1.0",
+    "feedparser>=6.0.0",
+    "python-dotenv>=1.0.0",
+    "aiohttp>=3.9.0",
+    "praw>=7.7.0",
+    "apscheduler>=3.10.0",
+    "levenshtein>=0.21.0",
+    "pyyaml>=6.0.0",
+    "streamlit>=1.28.0",
+    "pandas>=2.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4.0",
+    "pytest-asyncio>=0.21.0",
+    "pytest-cov>=4.1.0",
+    "black>=23.0.0",
+    "ruff>=0.1.0",
+    "mypy>=1.5.0",
+]
+
+[project.scripts]
+alpha = "alpha.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["alpha*"]
+
+[tool.black]
+line-length = 100
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.mypy]
+python_version = "3.10"
+warn_return_any = true
+warn_unused_configs = true

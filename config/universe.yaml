@@ -1,0 +1,80 @@
+# Universe Configuration for Alpha
+# Defines the stock universe constraints (market cap, liquidity, exchange)
+# Focused on large-cap / high-TAM stocks: quality companies in large growth markets
+
+# Market cap band (in millions USD)
+market_cap:
+  min_usd_millions: 10000
+  max_usd_millions: null
+  description: "Large-cap floor: $10B+ market cap (S&P 500 / Nasdaq 100 tier)"
+
+# Liquidity floor (minimum average daily volume in shares and dollar volume)
+liquidity:
+  min_daily_volume_shares: 1000000
+  min_daily_dollar_volume: 50000000
+  description: "High liquidity: 1M+ avg daily shares or $50M+ daily dollar volume"
+
+# Allowed exchanges (US only; exclude OTC thinly-traded stocks)
+exchanges:
+  - "NYSE"
+  - "NASDAQ"
+
+# High-TAM (Total Addressable Market) sector focus
+# These sectors have large addressable markets and strong growth prospects
+focus_sectors:
+  - "AI & Machine Learning"
+  - "Cloud Infrastructure"
+  - "Semiconductors"
+  - "Biotechnology (Large-cap)"
+  - "Clean Energy"
+  - "Fintech & Payments"
+  - "Cybersecurity"
+  - "Consumer Technology"
+
+# TAM bias: Prefer companies in markets with $50B+ addressable market
+tam_bias: true
+tam_threshold_usd_billions: 50
+
+# Optional sector exclusions (add as needed)
+sector_exclusions: []
+
+# Composite scoring configuration
+# Weights must sum to 1.0; tunable for A/B testing
+# Adjusted for large-cap dynamics: sentiment trend matters more than raw volume
+scoring:
+  # Sentiment trend: slope of sentiment_score over last N signals
+  # Large-caps have more analyst coverage, so trend direction is key signal
+  sentiment_trend_weight: 0.5
+  # Recency: exponential decay based on signal age
+  recency_weight: 0.35
+  # Mention volume: count of signals in rolling window
+  # Less important for large-caps (always mentioned); sentiment trend is the alpha
+  mention_volume_weight: 0.15
+
+# Rolling window for scoring calculations
+scoring_window:
+  days: 30
+  description: "Look back window for computing sentiment trends and volume"
+
+# Sentiment trend parameters
+sentiment:
+  # Number of signals to include in trend slope calculation
+  window_size_signals: 10
+  # Default trend score if < window_size signals available
+  default_trend: 0.0
+
+# Recency decay
+recency:
+  # Decay rate (higher = faster decay)
+  # At 30 days old, signal weight = exp(-decay_rate * 30)
+  # For large-caps: slightly slower decay (0.04) since analyst consensus changes take time
+  decay_rate: 0.04
+  description: "Exponential decay factor; 0.04 means 30% weight at 30 days"
+
+# Mention volume boost
+mention_volume:
+  # Scaling factor for signal count
+  # Score boost = min(signal_count / scale, 1.0) * weight
+  # For large-caps: scale up since coverage is much higher (50+ mentions easily)
+  scale: 50
+  description: "50+ signals in window = full volume boost (more coverage expected)"
